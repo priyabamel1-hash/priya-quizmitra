@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Priya QuizMitra - Class 10 All Subjects Quiz</title>
+<meta name="description" content="Class 10 SST, Maths, Science, English, Hindi and AI chapter wise quiz by Priya QuizMitra">
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial}
+body{margin:0;padding:16px;min-height:100vh;background:linear-gradient(135deg,#ff9a9e,#a18cd1,#667eea,#43cea2);background-size:300% 300%;animation:bg 12s ease infinite}
+@keyframes bg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+.wrap{max-width:900px;margin:auto}
+.hero{background:#fff;border-radius:24px;padding:26px;text-align:center;box-shadow:0 10px 30px #0004}
+.hero h1{margin:0;font-size:36px}.hero p{color:#555;font-weight:600}
+#quote{background:#fff;border-radius:16px;padding:14px;text-align:center;font-weight:800;margin-top:14px;box-shadow:0 6px 18px #0003}
+#search{width:100%;padding:15px;border:0;border-radius:16px;font-size:16px;margin-top:14px;outline:none;box-shadow:0 6px 18px #0003}
+#filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.fbtn{border:0;padding:11px 17px;border-radius:99px;font-weight:900;cursor:pointer;background:#fff;box-shadow:0 4px 12px #0003;font-size:15px}
+.fbtn.active{background:linear-gradient(90deg,#ff416c,#ff4b2b);color:#fff}
+#home{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border-radius:18px;padding:20px;cursor:pointer;border-top:8px solid #667eea;transition:.25s;box-shadow:0 6px 18px #0003}
+.card:hover{transform:translateY(-5px) scale(1.02)}
+.card h3{margin:8px 0}.card small{color:#666;font-weight:800}
+.box{background:#fff;border-radius:22px;padding:24px;box-shadow:0 10px 30px #0004;display:none}
+.opt{display:block;width:100%;text-align:left;padding:15px;margin:10px 0;border:2px solid #ddd;border-radius:14px;background:#fff;font-size:16px;cursor:pointer}
+.opt:hover{border-color:#ff416c;background:#fff0f5}
+.opt.right{background:#d9f7e3;border-color:#27ae60;font-weight:800}
+.opt.wrong{background:#ffe0e0;border-color:#e74c3c}
+.btn{border:0;padding:13px 24px;border-radius:99px;background:linear-gradient(90deg,#ff416c,#ff4b2b);color:#fff;font-weight:900;cursor:pointer;font-size:16px;margin-top:14px}
+#timerBar{position:fixed;top:0;left:0;height:10px;background:linear-gradient(90deg,#43cea2,#ffd93d,#ff416c);width:100%;z-index:9;display:none;transition:width 1s linear}
+#timerText{position:fixed;top:16px;right:16px;background:#ff416c;color:#fff;font-weight:900;padding:8px 14px;border-radius:99px;display:none;z-index:9;box-shadow:0 6px 18px #0006}
+#darkBtn,#soundBtn{position:fixed;right:18px;width:54px;height:54px;border:0;border-radius:50%;font-size:24px;background:#fff;box-shadow:0 6px 18px #0006;cursor:pointer;z-index:9}
+#darkBtn{bottom:18px}#soundBtn{bottom:84px}
+body.dark{background:#14141f}
+body.dark .card,body.dark .hero,body.dark .box,body.dark #quote{background:#23233a;color:#fff}
+body.dark .hero p,body.dark .card small{color:#ccc}
+body.dark .opt{background:#2e2e4a;color:#fff;border-color:#444}
+body.dark #search{background:#23233a;color:#fff}
+.confetti{position:fixed;top:-12px;width:10px;height:16px;z-index:20;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+footer{text-align:center;color:#fff;font-weight:800;margin:24px 0 8px;text-shadow:0 2px 8px #0006}
+</style></head><body>
+<div id="timerBar"></div><div id="timerText"></div>
+<div class="wrap">
+<div class="hero"><h1>🎓 Priya QuizMitra</h1><p>Class 10 • All Subjects • Chapter Wise Quiz 🏆</p></div>
+<div id="quote"></div>
+<input id="search" placeholder="🔍 Search any chapter...">
+<div id="filters"></div>
+<div id="home"></div>
+<div class="box" id="quiz"></div>
+<div class="box" id="res"></div>
+<footer>✨ Made by Priya ✨</footer>
+</div>
+<button id="soundBtn">🔊</button><button id="darkBtn">🌙</button>
+<script>window.CHAPTERS={};</script>
+<script src="sst.js"></script><script src="maths.js"></script>
+<script src="science.js"></script><script src="english.js"></script>
+<script src="ai.js"></script><script src="hindi.js"></script>
+<script>
+var quotes=["💪 10 questions daily, top marks in boards!","📚 Small study daily, big success one day!","🔥 You can do it, just do not stop!","⭐ Today revision, tomorrow marks!","🏆 Every topper was once a beginner!","✍️ Do not fear mistakes, mistakes teach you!","🚀 One chapter daily, syllabus finished!"];
+document.getElementById('quote').textContent=quotes[new Date().getDate()%7];
+var colours={SST:"#e67e22",Maths:"#c0392b",Science:"#2980b9",English:"#e84393",AI:"#16a085",Hindi:"#8e44ad"};
+var subjects=[["All","🌈 All"],["SST","🏛️ SST"],["Maths","🧮 Maths"],["Science","🧪 Science"],["English","📚 English"],["AI","🤖 AI"],["Hindi","🇮🇳 Hindi"]];
+var current="All",home=document.getElementById('home'),quiz=document.getElementById('quiz'),res=document.getElementById('res'),filters=document.getElementById('filters');
+subjects.forEach(function(pair,i){var b=document.createElement('button');b.className='fbtn'+(i?'':' active');b.textContent=pair[1];
+b.onclick=function(){current=pair[0];document.querySelectorAll('.fbtn').forEach(function(x){x.classList.remove('active')});b.classList.add('active');render();};
+filters.appendChild(b);});
+document.getElementById('search').oninput=render;
+function render(){home.innerHTML='';home.style.display='grid';quiz.style.display='none';res.style.display='none';stopTimer();
+var q=document.getElementById('search').value.toLowerCase();
+Object.keys(CHAPTERS).forEach(function(k){var c=CHAPTERS[k];
+if(current!=='All'&&c.s!==current)return;
+if(c.t.toLowerCase().indexOf(q)<0)return;
+var d=document.createElement('div');d.className='card';d.style.borderTopColor=colours[c.s]||'#667eea';
+d.innerHTML='<div style="font-size:36px">'+c.e+'</div><h3>'+c.t+'</h3><small>'+c.s+' • '+c.q.length+' Questions ▶️</small>';
+d.onclick=function(){start(k)};home.appendChild(d);});
+if(!home.children.length)home.innerHTML='<div class="card">😊 Chapters coming soon in this subject</div>';}
+var cur=null,idx=0,score=0,answered=false,soundOn=true,left=30,tInt=null;
+function beep(f,t,type){if(!soundOn)return;try{var ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+t);}catch(e){}}
+function start(k){cur=CHAPTERS[k];idx=0;score=0;home.style.display='none';res.style.display='none';quiz.style.display='block';show();}
+function stopTimer(){clearInterval(tInt);document.getElementById('timerBar').style.display='none';document.getElementById('timerText').style.display='none';}
+function startTimer(){stopTimer();left=30;var bar=document.getElementById('timerBar'),txt=document.getElementById('timerText');
+bar.style.display='block';txt.style.display='block';bar.style.width='100%';txt.textContent='⏰ 30';
+tInt=setInterval(function(){left--;bar.style.width=(left/30*100)+'%';txt.textContent='⏰ '+left;
+if(left<=5&&left>0)beep(1000,.08);
+if(left<=0){stopTimer();beep(220,.35,'sawtooth');next();}},1000);}
+function show(){answered=false;var item=cur.q[idx];
+quiz.innerHTML='<small><b>'+cur.e+' '+cur.t+'</b> • Question '+(idx+1)+'/'+cur.q.length+' • ⭐ Score '+score+'</small><h2>'+item[0]+'</h2><div id="opts"></div><p id="why"></p>';
+var box=document.getElementById('opts');
+item[1].forEach(function(op,i){var b=document.createElement('button');b.className='opt';b.textContent=['🅰️ ','🅱️ ','©️ ','🇩 '][i]+op;
+b.onclick=function(){if(answered)return;answered=true;stopTimer();
+if(i===item[2]){b.classList.add('right');score++;beep(880,.25);setTimeout(function(){beep(1320,.3)},160);}
+else{b.classList.add('wrong');box.children[item[2]].classList.add('right');beep(220,.35,'sawtooth');}
+document.getElementById('why').textContent='💡 '+item[3];
+var n=document.createElement('button');n.className='btn';n.textContent=idx+1<cur.q.length?'Next ➡️':'See Result 🏆';n.onclick=next;quiz.appendChild(n);};
+box.appendChild(b);});
+var back=document.createElement('button');back.className='btn';back.textContent='🏠 Home';back.onclick=render;quiz.appendChild(back);
+startTimer();window.scrollTo(0,0);}
+function next(){idx++;if(idx<cur.q.length)show();else finish();}
+function finish(){stopTimer();quiz.style.display='none';res.style.display='block';
+var msg=score===cur.q.length?'🌟 Perfect! You are a Topper!':score>=7?'🎉 Very Good!':score>=4?'👍 Good, keep practising!':'💪 Do not give up, try again!';
+res.innerHTML='<h2>🏆 Your Result</h2><p style="font-size:24px">⭐ Score: <b>'+score+' / '+cur.q.length+'</b></p><p>'+msg+'</p><button class="btn" onclick="render()">🏠 Home</button>';
+for(var i=0;i<70;i++){var c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';
+c.style.background=['#ff416c','#ffd93d','#43cea2','#667eea'][i%4];document.body.appendChild(c);
+setTimeout(function(el){el.remove()},2800,c);}}
+document.getElementById('darkBtn').onclick=function(){document.body.classList.toggle('dark');this.textContent=document.body.classList.contains('dark')?'☀️':'🌙';};
+document.getElementById('soundBtn').onclick=function(){soundOn=!soundOn;this.textContent=soundOn?'🔊':'🔇';};
+render();
+</script></body></html>
+Object.assign(window.CHAPTERS,{
+h1:{t:"History - The Rise of Nationalism in Europe",s:"SST",e:"🏛️",q:[
+["Who painted 'Germania'?",["Philip Veit","Sorrieu","Delacroix","Mazzini"],0,"Philip Veit painted Germania."],
+["The French Revolution began in?",["1789","1799","1848","1871"],0,"1789."],
+["Who was proclaimed German Emperor in 1871?",["Bismarck","Kaiser Wilhelm I","Napoleon","Victor Emmanuel"],1,"Kaiser Wilhelm I at Versailles."],
+["Mazzini founded which society?",["Young Italy","Carbonari","Young Europe only","Red Shirts"],0,"Young Italy in Marseilles."],
+["Who led the unification of Italy with Red Shirts?",["Cavour","Garibaldi","Mazzini","Victor Emmanuel"],1,"Giuseppe Garibaldi."],
+["Treaty of Vienna was signed in?",["1815","1830","1848","1870"],0,"1815, hosted by Metternich."],
+["Zollverein was a?",["Army","Customs union","Parliament","Tax"],1,"Customs union led by Prussia."],
+["Who said 'When France sneezes, Europe catches cold'?",["Metternich","Bismarck","Mazzini","Napoleon"],0,"Metternich."],
+["Balkan region was under which empire?",["British","Ottoman","French","Russian"],1,"Ottoman Empire."],
+["Allegory of France was?",["Germania","Marianne","Britannia","Italia"],1,"Marianne."]]},
+h2:{t:"History - Nationalism in India",s:"SST",e:"🇮🇳",q:[
+["Rowlatt Act was passed in?",["1919","1920","1917","1930"],0,"1919."],
+["Jallianwala Bagh massacre happened on?",["13 April 1919","15 Aug 1947","26 Jan 1930","6 April 1919"],0,"13 April 1919, Amritsar."],
+["Who led the Salt March?",["Nehru","Gandhiji","Patel","Bose"],1,"Gandhiji, Dandi March 1930."],
+["Non-Cooperation Movement was withdrawn after?",["Chauri Chaura","Jallianwala","Salt March","Quit India"],0,"Chauri Chaura incident 1922."],
+["Simon Commission arrived in India in?",["1928","1920","1930","1942"],0,"1928, boycotted for no Indian member."],
+["Poona Pact was between Gandhiji and?",["Jinnah","Ambedkar","Nehru","Irwin"],1,"Dr B. R. Ambedkar, 1932."],
+["Hind Swaraj was written by?",["Tilak","Gandhiji","Tagore","Nehru"],1,"Gandhiji, 1909."],
+["Khilafat issue was about?",["Turkey's Khalifa","Salt tax","Indigo","Rowlatt Act"],0,"Ottoman Khalifa."],
+["First World War created which problem in India?",["Forced recruitment","Salt shortage","Famine only","Partition"],0,"Forced recruitment in villages."],
+["Vande Mataram was written by?",["Tagore","Bankim Chandra Chattopadhyay","Abanindranath","Premchand"],1,"Bankim Chandra Chattopadhyay."]]},
+h3:{t:"History - The Making of a Global World",s:"SST",e:"🌍",q:[
+["Silk Route connected Asia with?",["Africa","Europe","America","Australia"],1,"Europe."],
+["Who discovered America in 1492?",["Vasco da Gama","Christopher Columbus","Magellan","Cook"],1,"Christopher Columbus."],
+["Potato was introduced in Europe from?",["Asia","America","Africa","Australia"],1,"America."],
+["Corn Laws were abolished in Britain in?",["1846","1830","1900","1914"],0,"1846."],
+["Indentured labourers were called?",["Coolies","Girmitiyas","Slaves","Workers"],1,"Girmitiyas."],
+["Great Depression began in?",["1929","1914","1945","1900"],0,"1929, USA."],
+["Bretton Woods Conference was held in?",["1944","1919","1930","1950"],0,"1944."],
+["IMF and World Bank were set up at?",["Geneva","Bretton Woods","London","Paris"],1,"Bretton Woods."],
+["Rinderpest disease killed cattle in?",["Asia","Africa","Europe","America"],1,"Africa, 1890s."],
+["First World War started in?",["1914","1919","1939","1905"],0,"1914."]]},
+h4:{t:"History - The Age of Industrialisation",s:"SST",e:"🏭",q:[
+["First cotton mill in Bombay was set up in?",["1854","1800","1900","1850"],0,"1854."],
+["Spinning Jenny was invented by?",["James Hargreaves","Arkwright","Watt","Cartwright"],0,"James Hargreaves, 1764."],
+["Who improved the steam engine?",["James Watt","Newcomen","Stephenson","Fulton"],0,"James Watt."],
+["Jobbers were employed by?",["Workers","Industrialists","Government","British"],1,"Industrialists to recruit workers."],
+["Manchester goods were imported to India because?",["Cheap machine made","Handmade","Tax free only","Quality"],0,"Cheap machine-made goods."],
+["East India Company appointed which agent for weavers?",["Gomastha","Jobber","Zamindar","Seth"],0,"Gomastha."],
+["Fly shuttle was invented by?",["John Kay","Hargreaves","Arkwright","Watt"],0,"John Kay."],
+["First iron and steel plant in India was at?",["Jamshedpur","Bhilai","Bokaro","Durgapur"],0,"TISCO, Jamshedpur 1912."],
+["Guilds were associations of?",["Farmers","Producers / craftsmen","Soldiers","Traders only"],1,"Craftsmen and producers."],
+["Advertisements made products seem?",["Cheap","Desirable and necessary","Foreign","Useless"],1,"Desirable and necessary."]]},
+g1:{t:"Geography - Resources and Development",s:"SST",e:"🌱",q:[
+["Which soil is best for cotton?",["Alluvial","Black soil","Red soil","Laterite"],1,"Black soil, regur."],
+["Alluvial soil is found in?",["Deccan","Northern plains","Hills","Desert"],1,"Northern plains."],
+["Laterite soil forms due to?",["Leaching","Flood","Wind","Glacier"],0,"Intense leaching."],
+["Which state has maximum black soil?",["Maharashtra","Punjab","Bihar","Kerala"],0,"Maharashtra."],
+["Agenda 21 was adopted at?",["Rio Summit 1992","Kyoto","Paris","Stockholm"],0,"Rio de Janeiro, 1992."],
+["Resource which is surveyed is?",["Potential","Developed","Stock","Reserve"],1,"Developed resource."],
+["Khadar is which soil?",["Old alluvial","New alluvial","Black","Red"],1,"New alluvial."],
+["Bangar is?",["New alluvial","Old alluvial","Laterite","Arid"],1,"Old alluvial."],
+["Soil erosion by gullies creates?",["Bad land","Delta","Plain","Terrace"],0,"Bad land, ravines."],
+["Contour ploughing prevents?",["Flood","Soil erosion","Drought","Salinity"],1,"Soil erosion on slopes."]]},
+g2:{t:"Geography - Forest and Wildlife Resources",s:"SST",e:"🐅",q:[
+["Project Tiger was launched in?",["1973","1980","1965","1990"],0,"1973."],
+["Which is an endemic species?",["Lion","Andaman teal","Tiger","Elephant"],1,"Andaman teal."],
+["Reserved forests are more than half in?",["MP","Kerala","Punjab","Gujarat"],0,"Madhya Pradesh."],
+["Chipko Movement was in?",["Himalayas","Western Ghats","Assam","Rajasthan"],0,"Himalayas."],
+["Beej Bachao Andolan was in?",["Tehri","Chipko region","Kerala","MP"],0,"Tehri, Uttarakhand."],
+["Sacred groves are protected by?",["Government","Local communities","NGO only","Army"],1,"Local communities."],
+["Buxa Tiger Reserve is threatened by?",["Mining","Flood","Tourism","Fire"],0,"Dolomite mining."],
+["Which species is extinct?",["Cheetah in India","Tiger","Lion","Rhino"],0,"Asiatic cheetah extinct in India."],
+["Joint Forest Management began in?",["Odisha","MP","Kerala","Assam"],0,"Odisha, 1988."],
+["Periyar Tiger Reserve is in?",["Kerala","Karnataka","TN","AP"],0,"Kerala."]]},
+g3:{t:"Geography - Water Resources",s:"SST",e:"💧",q:[
+["Bhakra Nangal Dam is on river?",["Sutlej","Ganga","Narmada","Godavari"],0,"Sutlej."],
+["Hirakud Dam is on?",["Mahanadi","Damodar","Krishna","Tapti"],0,"Mahanadi."],
+["Sardar Sarovar Dam is on?",["Narmada","Tapi","Mahi","Sabarmati"],0,"Narmada."],
+["Tehri Dam is on?",["Bhagirathi","Alaknanda","Yamuna","Ganga main"],0,"Bhagirathi."],
+["Rainwater harvesting in Rajasthan is called?",["Tankas","Khadins","Johads","Both tankas and khadins"],3,"Tankas and khadins."],
+["Bamboo drip irrigation is in?",["Meghalaya","Assam","Kerala","MP"],0,"Meghalaya."],
+["Multi-purpose projects were called temples by?",["Nehru","Gandhiji","Patel","Indira Gandhi"],0,"Jawaharlal Nehru."],
+["Which state has rooftop rainwater harvesting compulsory?",["Tamil Nadu","Kerala","Gujarat","Rajasthan"],0,"Tamil Nadu."],
+["Damodar Valley project is in?",["Jharkhand-WB","Odisha","MP","Bihar only"],0,"Jharkhand and West Bengal."],
+["Fresh water on Earth is about?",["2.5%","10%","25%","50%"],0,"About 2.5%."]]},
+g4:{t:"Geography - Agriculture",s:"SST",e:"🌾",q:[
+["Which crop is known as golden fibre?",["Cotton","Jute","Silk","Wool"],1,"Jute."],
+["Rice needs rainfall above?",["50 cm","100 cm","25 cm","200 cm"],1,"Above 100 cm."],
+["Wheat is which crop?",["Kharif","Rabi","Zaid","None"],1,"Rabi crop."],
+["Largest producer of rice in India?",["West Bengal","Punjab","UP","Bihar"],0,"West Bengal."],
+["Which crop is plantation crop?",["Tea","Wheat","Maize","Bajra"],0,"Tea."],
+["Slash and burn agriculture is called?",["Jhumming","Podu","Kumari","All of these"],3,"All are local names."],
+["India is largest producer of?",["Pulses","Rice","Wheat","Cotton"],0,"Pulses."],
+["Cotton needs which soil?",["Black","Alluvial","Red","Laterite"],0,"Black soil."],
+["Zaid crops grow in?",["Winter","Summer","Monsoon","Autumn"],1,"Summer season."],
+["Bhoodan movement was started by?",["Vinoba Bhave","Gandhiji","Nehru","Patel"],0,"Vinoba Bhave."]]},
+g5:{t:"Geography - Minerals and Energy Resources",s:"SST",e:"⛏️",q:[
+["Which iron ore has highest iron content?",["Hematite","Magnetite","Limonite","Siderite"],1,"Magnetite, 70%."],
+["Kudremukh mines are in?",["Karnataka","Odisha","Goa","Chhattisgarh"],0,"Karnataka."],
+["Which is called black gold?",["Coal","Petroleum","Iron","Mica"],1,"Petroleum."],
+["Oldest oil field in India?",["Digboi","Bombay High","Ankleshwar","Naharkatia"],0,"Digboi, Assam."],
+["Mica is used in?",["Electrical industry","Cement","Steel","Fertiliser"],0,"Electrical industry."],
+["Bauxite is ore of?",["Aluminium","Iron","Copper","Zinc"],0,"Aluminium."],
+["Which coal has highest carbon?",["Anthracite","Bituminous","Lignite","Peat"],0,"Anthracite."],
+["Largest solar plant location in India is in?",["Gujarat","Rajasthan","MP","TN"],0,"Gujarat / Rajasthan region."],
+["Khetri mines are famous for?",["Copper","Iron","Gold","Mica"],0,"Copper, Rajasthan."],
+["Thorium is found in monazite sands of?",["Kerala","Odisha","TN","AP"],0,"Kerala coast."]]},
+g6:{t:"Geography - Manufacturing Industries",s:"SST",e:"🏭",q:[
+["First successful textile mill was in?",["Mumbai","Ahmedabad","Kolkata","Chennai"],0,"Mumbai, 1854."],
+["Manchester of India is?",["Ahmedabad","Mumbai","Kanpur","Coimbatore"],0,"Ahmedabad."],
+["Silicon Valley of India is?",["Bengaluru","Hyderabad","Pune","Chennai"],0,"Bengaluru."],
+["Which industry uses limestone?",["Cement","Cotton","Jute","Sugar"],0,"Cement industry."],
+["Largest sugar producing state?",["UP","Maharashtra","Bihar","Punjab"],0,"Uttar Pradesh."],
+["TISCO was set up in?",["1907","1912","1854","1947"],0,"1907, production 1912."],
+["Which port exports iron ore from Kudremukh?",["Mangaluru","Chennai","Kolkata","Mumbai"],0,"Mangaluru port."],
+["Agglomeration economies means?",["Benefits of closeness","Tax","Labour","Transport"],0,"Benefits of industries close together."],
+["NTPC is related to?",["Thermal power","Steel","Textile","Oil"],0,"Thermal power."],
+["Pollution of water is caused by?",["Paper industry","Cotton","Software","Handloom"],0,"Paper and chemical industries."]]},
+g7:{t:"Geography - Lifelines of National Economy",s:"SST",e:"🛣️",q:[
+["Golden Quadrilateral connects?",["4 metro cities","Ports","Capitals","Hill stations"],0,"Delhi, Mumbai, Chennai, Kolkata."],
+["Longest National Highway is?",["NH-44","NH-7 old","NH-48","NH-27"],0,"NH-44."],
+["Which is longest railway zone route in India network type?",["Broad gauge","Metre gauge","Narrow gauge","All"],0,"Broad gauge is widest network."],
+["Kandla port is in?",["Gujarat","Maharashtra","Kerala","Odisha"],0,"Gujarat, tidal port."],
+["Which port is deepest landlocked?",["Visakhapatnam","Chennai","Kolkata","Paradwip"],0,"Visakhapatnam."],
+["Pawan Hans provides?",["Helicopter service","Air India","Ships","Trains"],0,"Helicopter services."],
+["Tourism is which trade?",["Visible","Invisible","Export","Import"],1,"Invisible trade."],
+["Border roads are maintained by?",["BRO","NHAI","State","Army only"],0,"Border Roads Organisation."],
+["Which pipeline carries gas from Hazira?",["HBJ pipeline","Salaya","Mumbai","Assam"],0,"Hazira-Vijaipur-Jagdishpur."],
+["Super highways are maintained by?",["NHAI","PWD","BRO","Municipality"],0,"National Highways Authority of India."]]}
+});
+Object.assign(window.CHAPTERS,{
+c1:{t:"Civics - Power Sharing",s:"SST",e:"⚖️",q:[
+["Belgium shares border with?",["France, Netherlands, Germany, Luxembourg","Only France","Spain","Italy"],0,"Four countries."],
+["Sri Lanka became independent in?",["1948","1947","1950","1972"],0,"1948."],
+["Sinhala Only Act was passed in?",["1956","1948","1972","1987"],0,"1956."],
+["In Belgium, Dutch speaking people are?",["59%","40%","50%","80%"],0,"59 percent."],
+["Brussels has majority of?",["French speaking","Dutch speaking","German","English"],0,"80 percent French speaking."],
+["Community government in Belgium is elected by?",["Language community","King","Parliament","States"],0,"People of one language community."],
+["Power sharing is desirable because it?",["Reduces conflict","Increases conflict","Weakens country","Delays work"],0,"Reduces social conflict."],
+["Horizontal power sharing is among?",["Legislature, Executive, Judiciary","Centre and State","Parties","Communities"],0,"Organs of government."],
+["Vertical power sharing is between?",["Centre and States","Courts","Ministers","Parties"],0,"Different levels of government."],
+["Majoritarianism in Sri Lanka favoured?",["Sinhala community","Tamils","Muslims","Christians"],0,"Sinhala community."]]},
+c2:{t:"Civics - Federalism",s:"SST",e:"🏛️",q:[
+["India is called union of states in which Article?",["Article 1","Article 370","Article 356","Article 21"],0,"Article 1."],
+["Union List has how many subjects?",["97","66","47","100"],0,"97 subjects."],
+["State List has?",["66 subjects","97","47","50"],0,"66 subjects."],
+["Concurrent List has?",["47 subjects","66","97","30"],0,"47 subjects."],
+["Residuary powers are with?",["Union Government","States","Panchayat","Court"],0,"Union Government."],
+["Belgium shifted from unitary to?",["Federal","Monarchy","Dictatorship","Confederation"],0,"Federal government."],
+["Hindi is mother tongue of about?",["40% Indians","80%","25%","60%"],0,"About 40 percent."],
+["Panchayati Raj was given constitutional status in?",["1992","1950","1976","2000"],0,"1992, 73rd Amendment."],
+["Mayor is head of?",["Municipal Corporation","Municipality","Panchayat","Zila Parishad"],0,"Municipal Corporation."],
+["Linguistic states were created in?",["1956","1947","1950","1960"],0,"States Reorganisation Act 1956."]]},
+c3:{t:"Civics - Gender, Religion and Caste",s:"SST",e:"👩",q:[
+["Sex ratio in India is about?",["943","1000","850","1100"],0,"943 females per 1000 males."],
+["Which state has highest sex ratio?",["Kerala","Punjab","Haryana","UP"],0,"Kerala."],
+["Women representation in Lok Sabha is about?",["14%","33%","50%","5%"],0,"About 14 percent."],
+["Reservation for women in Panchayat is?",["One-third","Half","10%","None"],0,"One-third seats."],
+["Communalism means?",["Religion as basis of nation","Secularism","Equality","Democracy"],0,"One religion superior to others."],
+["India is a secular state means?",["No official religion","Hindu nation","Religion banned","Only one religion"],0,"No official religion."],
+["Caste system is based on?",["Hereditary occupation","Money","Education","Job choice"],0,"Birth and hereditary occupation."],
+["Who said religion can never be separated from politics?",["Gandhiji","Nehru","Ambedkar","Patel"],0,"Gandhiji."],
+["Feminist movements demand?",["Equal rights for women","Only jobs","Reservation only","Separate state"],0,"Equality for women."],
+["Family laws deal with?",["Marriage, divorce, adoption","Tax","Crime","Trade"],0,"Marriage, divorce, adoption, inheritance."]]},
+c4:{t:"Civics - Political Parties",s:"SST",e:"🗳️",q:[
+["Which party was founded in 1885?",["Indian National Congress","BJP","BSP","CPI"],0,"Congress."],
+["BJP was founded in?",["1980","1951","1964","1999"],0,"1980."],
+["BSP was founded by?",["Kanshi Ram","Mayawati","Ambedkar","Mulayam"],0,"Kanshi Ram, 1984."],
+["Election Commission recognises parties as?",["National and State","Big and small","Ruling and opposition","Old and new"],0,"National and State parties."],
+["Which is not a function of political party?",["Running courts","Contesting elections","Making laws","Forming government"],0,"Courts are judiciary."],
+["One-party system is in?",["China","India","USA","UK"],0,"China."],
+["Two-party system is in?",["USA and UK","India","China","Belgium"],0,"USA and UK."],
+["Defection means?",["Changing party after election","Losing election","Joining army","Resigning"],0,"Changing party for benefit."],
+["CPI was founded in?",["1925","1885","1980","1964"],0,"1925."],
+["A recognised party gets?",["Election symbol","Money","Seats","Ministry"],0,"Reserved election symbol."]]},
+c5:{t:"Civics - Outcomes of Democracy",s:"SST",e:"✅",q:[
+["Democracy is better because it promotes?",["Equality among citizens","Dictatorship","Inequality","Corruption"],0,"Equality and dignity."],
+["Democratic government is?",["Accountable","Secret","Hereditary","Military"],0,"Accountable to people."],
+["Which country has highest income but not democracy example in book?",["Saudi Arabia","India","USA","UK"],0,"Saudi Arabia example."],
+["Democracy accommodates?",["Social diversity","Only majority","One religion","One language"],0,"Social diversity."],
+["Right to Information Act was passed in?",["2005","2000","2010","1992"],0,"2005."],
+["Economic growth in democracy is?",["Slightly less but stable","Zero","Very high always","Negative"],0,"Slightly less, more stable."],
+["Dignity of women is best in?",["Democracy","Dictatorship","Monarchy","Military rule"],0,"Democracy."],
+["Democracy reduces?",["Social conflict","Equality","Freedom","Voting"],0,"Possibility of social conflict."],
+["A democratic government rules within?",["Constitutional limits","King orders","Army orders","No limits"],0,"Constitutional law."],
+["Transparency means citizens can?",["Examine decision making","Vote only","Pay tax","Protest only"],0,"Examine how decisions are taken."]]},
+e1:{t:"Economics - Development",s:"SST",e:"📈",q:[
+["Per capita income is?",["Total income divided by population","Total income","Salary","GDP only"],0,"Average income."],
+["HDI is published by?",["UNDP","World Bank","IMF","WHO"],0,"UNDP."],
+["Which state has highest per capita income in book example?",["Haryana","Bihar","Kerala","UP"],0,"Haryana example."],
+["Kerala has low IMR because of?",["Health and education","Industry","Income only","Population"],0,"Basic health and education."],
+["BMI below 18.5 means?",["Under-nourished","Overweight","Normal","Obese"],0,"Under-nourished."],
+["Sustainable development means?",["Development without harming future","Fast development","Only industry","No development"],0,"Future generations not harmed."],
+["Literacy rate measures?",["People aged 7+ who can read write","School children","Graduates","Teachers"],0,"Age 7 and above."],
+["Net Attendance Ratio is for age?",["14-15 years","6-10","18+","5-6"],0,"14 to 15 years."],
+["Different people have different?",["Development goals","Income only","Age","Height"],0,"Development goals."],
+["World Bank classifies countries on basis of?",["Per capita income","Population","Area","Army"],0,"Per capita income."]]},
+e2:{t:"Economics - Sectors of Indian Economy",s:"SST",e:"🏭",q:[
+["Primary sector is also called?",["Agriculture sector","Industry","Service","IT"],0,"Agriculture and related."],
+["Secondary sector is?",["Industrial sector","Farming","Banking","Transport"],0,"Manufacturing."],
+["Tertiary sector is?",["Service sector","Mining","Farming","Factory"],0,"Services."],
+["GDP is sum of?",["Final goods and services","All goods","Raw material","Imports"],0,"Final value only."],
+["Disguised unemployment is in?",["Agriculture","IT","Bank","Factory"],0,"Agriculture."],
+["MGNREGA guarantees work for?",["100 days","50 days","365 days","30 days"],0,"100 days."],
+["Underemployment means people work?",["Less than capacity","More","Overtime","At home"],0,"Less than they can."],
+["Which sector employs most people in India?",["Primary","Secondary","Tertiary","IT"],0,"Primary sector."],
+["Which sector contributes most to GDP?",["Tertiary","Primary","Secondary","Mining"],0,"Tertiary sector."],
+["Public sector is owned by?",["Government","Private person","Foreign company","NGO"],0,"Government."]]},
+e3:{t:"Economics - Money and Credit",s:"SST",e:"💰",q:[
+["Money eliminates?",["Double coincidence of wants","Tax","Trade","Bank"],0,"Barter problem."],
+["RBI issues currency notes on behalf of?",["Central Government","State","Banks","Public"],0,"Central Government."],
+["Formal sources of credit are?",["Banks and cooperatives","Moneylenders","Traders","Relatives"],0,"Banks, cooperatives."],
+["Collateral is?",["Asset pledged against loan","Interest","Loan amount","Bank account"],0,"Security against loan."],
+["SHG has how many members?",["15-20","100","5","50"],0,"15 to 20 members."],
+["Grameen Bank was started in?",["Bangladesh","India","Pakistan","Nepal"],0,"Bangladesh by Muhammad Yunus."],
+["Banks keep cash reserve of deposits about?",["15%","50%","5%","100%"],0,"About 15 percent."],
+["Debt trap means?",["Loan grows impossible to repay","No loan","Bank profit","Free loan"],0,"Credit pushes borrower worse."],
+["Terms of credit include?",["Interest, collateral, documents","Only interest","Only time","Only amount"],0,"All conditions."],
+["Demand deposits are?",["Withdrawable anytime","Fixed","Loan","Cash only"],0,"On demand."]]},
+e4:{t:"Economics - Globalisation and Indian Economy",s:"SST",e:"🌐",q:[
+["MNC stands for?",["Multinational Corporation","National Company","Money Company","New Company"],0,"Multinational Corporation."],
+["Globalisation means?",["Integration of countries","Only trade","Only travel","War"],0,"Interconnection of economies."],
+["WTO was established in?",["1995","1947","2000","1980"],0,"1995."],
+["Liberalisation in India began in?",["1991","1947","2000","1980"],0,"1991."],
+["Trade barrier is?",["Tax on imports","Free trade","Export","Subsidy"],0,"Import tax."],
+["Ford Motors set up plant in India at?",["Chennai","Mumbai","Delhi","Kolkata"],0,"Chennai."],
+["SEZ means?",["Special Economic Zone","Small Zone","State Zone","Service Zone"],0,"Special Economic Zone."],
+["Cargill Foods is MNC from?",["USA","UK","Japan","France"],0,"USA."],
+["Fair globalisation means benefits for?",["All people","Only rich","Only MNC","Only government"],0,"Everyone."],
+["Technology in globalisation helps in?",["Fast communication","Slow trade","No transport","Less production"],0,"Telecom and IT."]]},
+e5:{t:"Economics - Consumer Rights",s:"SST",e:"🛒",q:[
+["Consumer Protection Act was passed in?",["1986","2005","1991","1976"],0,"1986, COPRA."],
+["World Consumer Day is on?",["15 March","15 August","26 January","5 June"],0,"15 March."],
+["ISI mark is for?",["Industrial goods quality","Food","Gold","Silver"],0,"Quality of industrial products."],
+["Agmark is for?",["Agricultural products","Gold","Jewellery","Electronics"],0,"Food and agricultural products."],
+["Hallmark is for?",["Gold jewellery","Food","Clothes","Machines"],0,"Gold jewellery."],
+["Consumer courts are at?",["District, State, National level","Only district","Only Delhi","Village"],0,"Three levels."],
+["Right to be informed means?",["Details of product","Free product","Discount","Return only"],0,"Ingredients, price, expiry etc."],
+["MRP means?",["Maximum Retail Price","Minimum Price","Market Rate","Manufacturing Price"],0,"Maximum Retail Price."],
+["RTI Act was passed in?",["2005","1986","1991","2010"],0,"2005."],
+["Consumer movement began due to?",["Unfair trade practices","Government","Advertisement","Price fall"],0,"Exploitation of consumers."]]}
+});
+Object.assign(window.CHAPTERS,{
+s1:{t:"Science - Chemical Reactions and Equations",s:"Science",e:"⚗️",q:[
+["Burning of magnesium is which reaction?",["Combination","Decomposition","Displacement","Double displacement"],0,"Mg + O2 forms MgO."],
+["Rusting of iron needs?",["Air and moisture","Only air","Only water","Sunlight"],0,"Oxygen and moisture."],
+["Which gas is released when zinc reacts with dilute HCl?",["Hydrogen","Oxygen","CO2","Chlorine"],0,"Hydrogen gas."],
+["Precipitation reaction produces?",["Insoluble solid","Gas","Heat only","Light"],0,"Precipitate."],
+["Decomposition of limestone gives?",["CaO and CO2","Ca(OH)2","CaCO3","CO only"],0,"Quick lime and CO2."],
+["Which is oxidising agent?",["Gains electrons","Loses electrons","Gives hydrogen","None"],0,"Oxidising agent gains electrons."],
+["Rancidity can be prevented by?",["Antioxidants","Water","Heat","Air"],0,"Antioxidants and nitrogen packing."],
+["Silver articles turn black due to?",["Silver sulphide","Silver oxide","Silver chloride","Dust"],0,"Ag2S formation."],
+["Respiration is which reaction?",["Exothermic","Endothermic","Neutral","Precipitation"],0,"Energy is released."],
+["Balanced equation follows law of?",["Conservation of mass","Gravity","Motion","Energy only"],0,"Mass is conserved."]]},
+s2:{t:"Science - Acids, Bases and Salts",s:"Science",e:"🧪",q:[
+["pH of neutral solution is?",["7","0","14","1"],0,"pH 7."],
+["Which acid is in vinegar?",["Acetic acid","Citric acid","HCl","Sulphuric acid"],0,"Acetic acid."],
+["Antacid contains?",["Mild base","Strong acid","Salt only","Water"],0,"Milk of magnesia."],
+["Baking soda is?",["Sodium hydrogen carbonate","Sodium carbonate","NaOH","NaCl"],0,"NaHCO3."],
+["Washing soda formula is?",["Na2CO3.10H2O","NaHCO3","CaOCl2","NaOH"],0,"Sodium carbonate decahydrate."],
+["Bleaching powder is?",["CaOCl2","CaCO3","Ca(OH)2","CaCl2"],0,"Calcium oxychloride."],
+["Plaster of Paris is?",["CaSO4.1/2H2O","CaSO4.2H2O","CaCO3","CaO"],0,"Calcium sulphate hemihydrate."],
+["Tooth decay starts when pH is below?",["5.5","7","8","4"],0,"Below 5.5."],
+["Which indicator turns red in acid?",["Litmus","Phenolphthalein","Turmeric","Methyl orange only"],0,"Blue litmus turns red."],
+["Acid + Base gives?",["Salt and water","Gas only","Metal","Hydrogen"],0,"Neutralisation."]]},
+s3:{t:"Science - Metals and Non-Metals",s:"Science",e:"🔩",q:[
+["Most reactive metal is?",["Potassium","Gold","Iron","Copper"],0,"Potassium."],
+["Which metal is liquid at room temperature?",["Mercury","Iron","Aluminium","Zinc"],0,"Mercury."],
+["Aqua regia is mixture of?",["HCl and HNO3","HCl and H2SO4","HNO3 and H2SO4","Only HCl"],0,"3:1 HCl and HNO3."],
+["Ionic compounds have?",["High melting point","Low melting point","No conduction in molten state","Soft"],0,"High melting and boiling point."],
+["Galvanisation is coating of?",["Zinc","Tin","Copper","Paint"],0,"Zinc coating on iron."],
+["Ore of aluminium is?",["Bauxite","Hematite","Cinnabar","Galena"],0,"Bauxite."],
+["Cinnabar is ore of?",["Mercury","Zinc","Lead","Copper"],0,"HgS."],
+["Which non-metal is lustrous?",["Iodine","Sulphur","Carbon","Phosphorus"],0,"Iodine."],
+["Sodium is stored in?",["Kerosene","Water","Air","Oil only"],0,"Kerosene oil."],
+["Thermite reaction uses?",["Aluminium and iron oxide","Zinc and copper","Iron and sulphur","Mg and oxygen"],0,"Al reduces Fe2O3."]]},
+s4:{t:"Science - Carbon and Its Compounds",s:"Science",e:"💎",q:[
+["Catenation is property of?",["Carbon","Oxygen","Nitrogen","Sulphur"],0,"Carbon forms long chains."],
+["General formula of alkanes is?",["CnH2n+2","CnH2n","CnH2n-2","CnHn"],0,"Saturated hydrocarbons."],
+["Ethanol formula is?",["C2H5OH","CH3OH","C2H4","CH4"],0,"Ethyl alcohol."],
+["Ethanoic acid is commonly called?",["Acetic acid","Formic acid","Citric acid","Lactic acid"],0,"Vinegar acid."],
+["Soap is sodium salt of?",["Fatty acid","HCl","Sulphuric acid","Carbonic acid"],0,"Long chain fatty acid."],
+["Micelle formation helps in?",["Cleaning dirt","Heating","Burning","Dissolving metal"],0,"Soap cleaning action."],
+["Diamond is allotrope of?",["Carbon","Silicon","Sulphur","Phosphorus"],0,"Carbon."],
+["Buckminsterfullerene has how many carbon atoms?",["60","20","100","12"],0,"C-60."],
+["Hydrogenation of oil uses catalyst?",["Nickel","Iron","Copper","Zinc"],0,"Nickel catalyst."],
+["Functional group of aldehyde is?",["-CHO","-COOH","-OH","-CO-"],0,"Aldehyde group."]]},
+s5:{t:"Science - Life Processes",s:"Science",e:"🫀",q:[
+["Photosynthesis occurs in?",["Chloroplast","Mitochondria","Nucleus","Ribosome"],0,"Chloroplast."],
+["Stomata help in?",["Gas exchange","Digestion","Circulation","Excretion"],0,"Exchange of gases."],
+["Bile juice is produced by?",["Liver","Pancreas","Stomach","Gall bladder"],0,"Liver, stored in gall bladder."],
+["Trypsin digests?",["Proteins","Fats","Starch","Sugar"],0,"Proteins."],
+["Alveoli help in?",["Exchange of gases","Digestion","Filtration","Pumping blood"],0,"Lungs gas exchange."],
+["Double circulation is in?",["Humans","Fish","Frog only","Insects"],0,"Humans and birds."],
+["Nephron is unit of?",["Kidney","Liver","Lung","Heart"],0,"Kidney."],
+["Xylem transports?",["Water and minerals","Food","Blood","Hormones"],0,"Water upward."],
+["Phloem transports?",["Food","Water","Oxygen","Waste"],0,"Prepared food."],
+["Platelets help in?",["Blood clotting","Oxygen transport","Immunity","Digestion"],0,"Clotting of blood."]]},
+s6:{t:"Science - Control and Coordination",s:"Science",e:"🧠",q:[
+["Which part controls voluntary actions?",["Cerebrum","Cerebellum","Medulla","Spinal cord"],0,"Cerebrum."],
+["Reflex arc is controlled by?",["Spinal cord","Brain only","Heart","Muscles"],0,"Spinal cord."],
+["Insulin is secreted by?",["Pancreas","Liver","Thyroid","Adrenal"],0,"Pancreas."],
+["Thyroxine needs which element?",["Iodine","Iron","Calcium","Zinc"],0,"Iodine."],
+["Growth hormone is from?",["Pituitary gland","Thyroid","Adrenal","Pancreas"],0,"Pituitary, master gland."],
+["Adrenaline is called?",["Emergency hormone","Growth hormone","Sleep hormone","Digestive hormone"],0,"Fight or flight."],
+["Auxin helps plant in?",["Growth","Wilting","Fruit ripening","Leaf fall"],0,"Cell elongation."],
+["Gibberellin helps in?",["Stem growth","Root only","Flower colour","Seed dormancy"],0,"Stem elongation."],
+["Abscisic acid causes?",["Wilting of leaves","Growth","Flowering","Fruiting"],0,"Growth inhibitor."],
+["Synapse is gap between?",["Two neurons","Muscles","Bones","Cells of skin"],0,"Neuron junction."]]},
+s7:{t:"Science - How Do Organisms Reproduce",s:"Science",e:"🌸",q:[
+["Binary fission occurs in?",["Amoeba","Hydra","Yeast","Planaria"],0,"Amoeba."],
+["Budding occurs in?",["Yeast and Hydra","Amoeba","Spirogyra","Leishmania"],0,"Yeast, Hydra."],
+["Regeneration is seen in?",["Planaria","Human","Dog","Bird"],0,"Planaria."],
+["Pollen grains are produced in?",["Anther","Ovary","Stigma","Style"],0,"Anther of stamen."],
+["Fertilisation in plants occurs in?",["Ovule","Pollen","Petal","Leaf"],0,"Ovule."],
+["Human sperm has how many chromosomes?",["23","46","22","44"],0,"23 chromosomes."],
+["Placenta helps in?",["Nutrition to embryo","Digestion","Breathing only","Protection only"],0,"Nutrition and waste removal."],
+["Vegetative propagation by leaves is in?",["Bryophyllum","Potato","Onion","Ginger"],0,"Bryophyllum."],
+["DNA copying is important for?",["Inheritance","Digestion","Movement","Respiration"],0,"Passing traits."],
+["Variation helps species in?",["Survival","Extinction","Weakness","No change"],0,"Survival in changing environment."]]},
+s8:{t:"Science - Heredity",s:"Science",e:"🧬",q:[
+["Father of genetics is?",["Mendel","Darwin","Lamarck","Watson"],0,"Gregor Mendel."],
+["Mendel experimented on?",["Pea plant","Rose","Mango","Wheat"],0,"Garden pea."],
+["Dominant trait in pea seed shape?",["Round","Wrinkled","Green","Short"],0,"Round seed."],
+["Human males have sex chromosomes?",["XY","XX","YY","XO"],0,"XY."],
+["Sex of child is determined by?",["Father","Mother","Both equal","Environment"],0,"Father gives X or Y."],
+["F2 generation phenotypic ratio in monohybrid cross?",["3:1","1:1","9:3:3:1","1:2:1"],0,"3 dominant : 1 recessive."],
+["Dihybrid cross ratio is?",["9:3:3:1","3:1","1:1","1:2:1"],0,"9:3:3:1."],
+["Gene is segment of?",["DNA","Protein","RNA only","Chromosome coat"],0,"DNA segment."],
+["Acquired traits are?",["Not inherited","Inherited","Genetic","Always passed"],0,"Not passed to next generation."],
+["Homologous organs show?",["Common ancestry","Different origin","No evolution","Same function only"],0,"Divergent evolution."]]},
+s9:{t:"Science - Light, Reflection and Refraction",s:"Science",e:"🔦",q:[
+["Mirror used in vehicles as rear view?",["Convex mirror","Concave","Plane","All"],0,"Convex gives wider view."],
+["Concave mirror is used by dentists because it gives?",["Magnified image","Small image","Inverted only","No image"],0,"Magnified erect image."],
+["Power of lens unit is?",["Dioptre","Metre","Watt","Joule"],0,"Dioptre D."],
+["Refractive index of diamond is?",["2.42","1.33","1.5","1.0"],0,"2.42."],
+["Image formed by plane mirror is?",["Virtual and erect","Real","Inverted","Magnified"],0,"Same size virtual."],
+["Focal length of plane mirror is?",["Infinity","Zero","10 cm","Negative"],0,"Infinity."],
+["Which lens is diverging?",["Concave lens","Convex lens","Both","None"],0,"Concave lens."],
+["Magnification negative means image is?",["Real and inverted","Virtual","Erect","Small"],0,"Real inverted."],
+["Speed of light in vacuum is?",["3 x 10^8 m/s","3 x 10^6","1.5 x 10^8","340 m/s"],0,"3 lakh km per second."],
+["Twinkling of stars is due to?",["Atmospheric refraction","Reflection","Dispersion","Scattering"],0,"Refraction."]]},
+s10:{t:"Science - Electricity and Magnetic Effects",s:"Science",e:"⚡",q:[
+["SI unit of electric current is?",["Ampere","Volt","Ohm","Watt"],0,"Ampere."],
+["Ohm law is?",["V = IR","I = VR","R = VI","P = VI only"],0,"V equals IR."],
+["Resistance depends on?",["Length and area","Colour","Weight","Shape only"],0,"Length, area, material."],
+["Fuse wire has?",["Low melting point","High melting point","High resistance only","Thick"],0,"Melts to break circuit."],
+["Magnetic field lines emerge from?",["North pole","South pole","Centre","Both"],0,"North to south outside."],
+["Right hand thumb rule gives direction of?",["Magnetic field","Current","Force","Voltage"],0,"Magnetic field."],
+["Electric motor converts?",["Electrical to mechanical energy","Mechanical to electrical","Heat to light","Chemical to heat"],0,"Motor."],
+["Generator works on?",["Electromagnetic induction","Heating effect","Chemical effect","Magnetic force only"],0,"Faraday law."],
+["Earth wire colour is?",["Green","Red","Black","Blue"],0,"Green insulation."],
+["SI unit of power is?",["Watt","Joule","Volt","Ampere"],0,"Watt."]]}
+});
+Object.assign(window.CHAPTERS,{
+m1:{t:"Maths - Real Numbers",s:"Maths",e:"🔢",q:[
+["HCF of 12 and 18 is?",["6","3","36","2"],0,"Common factor 6."],
+["LCM of 4 and 6 is?",["12","24","2","10"],0,"12."],
+["Which is irrational?",["Root 2","22/7","0.5","3"],0,"Root 2."],
+["HCF x LCM = ?",["Product of numbers","Sum","Difference","1"],0,"For two numbers."],
+["Prime factorisation of 36 is?",["2^2 x 3^2","2 x 18","6 x 6","4 x 9"],0,"2 square into 3 square."],
+["Decimal expansion of 1/3 is?",["Non-terminating repeating","Terminating","Finite","Zero"],0,"0.333..."],
+["Which number is rational?",["0.1010010001...","Root 3","Pi","0.121212..."],3,"Repeating decimal."],
+["HCF of 26 and 91 is?",["13","7","26","1"],0,"13."],
+["LCM of 8 and 9 is?",["72","17","1","64"],0,"Co-prime, product."],
+["Euclid division lemma is a = ?",["bq + r","b + r","bq - r","qr"],0,"a = bq + r."]]},
+m2:{t:"Maths - Polynomials",s:"Maths",e:"📐",q:[
+["Degree of x^3 + 2x + 1 is?",["3","2","1","0"],0,"Highest power 3."],
+["Zeroes of x^2 - 5x + 6 are?",["2 and 3","1 and 6","-2 and -3","5 and 6"],0,"(x-2)(x-3)."],
+["Sum of zeroes of x^2 - 7x + 10 is?",["7","10","-7","3"],0,"-b/a = 7."],
+["Product of zeroes of x^2 + x - 12 is?",["-12","12","1","-1"],0,"c/a = -12."],
+["A quadratic polynomial has maximum zeroes?",["2","1","3","Infinite"],0,"Degree 2."],
+["Graph of quadratic polynomial is?",["Parabola","Line","Circle","Hyperbola"],0,"Parabola."],
+["Zero of 2x - 4 is?",["2","-2","4","0"],0,"x = 2."],
+["If zeroes are 1 and -1, polynomial is?",["x^2 - 1","x^2 + 1","x - 1","x^2 - x"],0,"(x-1)(x+1)."],
+["Degree of constant polynomial 5 is?",["0","1","5","Not defined"],0,"Degree zero."],
+["Sum of zeroes formula is?",["-b/a","c/a","b/a","-c/a"],0,"For ax^2+bx+c."]]},
+m3:{t:"Maths - Pair of Linear Equations",s:"Maths",e:"✏️",q:[
+["Solution of x + y = 5, x - y = 1 is?",["x=3, y=2","x=2, y=3","x=5, y=0","x=1, y=4"],0,"Add both, 2x=6."],
+["Graph of linear equation is?",["Straight line","Parabola","Circle","Curve"],0,"Straight line."],
+["Lines are parallel when?",["a1/a2 = b1/b2 not equal c1/c2","Ratios all equal","Ratios not equal","None"],0,"No solution."],
+["Lines coincide when?",["All ratios equal","No ratio equal","Only a equal","Only c equal"],0,"Infinite solutions."],
+["Unique solution when?",["a1/a2 not equal b1/b2","Ratios equal","Parallel","Coincident"],0,"Intersecting lines."],
+["x = 2, y = 3 satisfies which?",["x + y = 5","x - y = 5","2x + y = 5","x + 2y = 5"],0,"2+3=5."],
+["Elimination method removes?",["One variable","Both","Constant","Graph"],0,"One variable."],
+["Substitution method uses value of?",["One variable in other","Constant","Graph","Slope"],0,"Substitute."],
+["If 2x = 10 then x is?",["5","20","2","10"],0,"5."],
+["Pair of equations with no solution is called?",["Inconsistent","Consistent","Dependent","Unique"],0,"Inconsistent."]]},
+m4:{t:"Maths - Quadratic Equations",s:"Maths",e:"🧮",q:[
+["Roots of x^2 - 9 = 0 are?",["3 and -3","9 and -9","3 only","0"],0,"x = plus minus 3."],
+["Discriminant formula is?",["b^2 - 4ac","b^2 + 4ac","2a","-b/2a"],0,"D = b square - 4ac."],
+["If D > 0 roots are?",["Real and distinct","Equal","Imaginary","Zero"],0,"Two different real roots."],
+["If D = 0 roots are?",["Real and equal","Distinct","Imaginary","None"],0,"Equal roots."],
+["If D < 0 roots are?",["No real roots","Equal","Distinct","Positive"],0,"No real roots."],
+["Roots of x^2 - 5x + 6 = 0 are?",["2, 3","1, 6","-2, -3","5, 6"],0,"Factorise."],
+["Quadratic formula denominator is?",["2a","a","4a","b"],0,"2a."],
+["Degree of quadratic equation is?",["2","1","3","0"],0,"2."],
+["Which is quadratic?",["x^2 + 2x + 1 = 0","x + 2 = 0","x^3 = 0","1/x = 2"],0,"Degree 2."],
+["Sum of roots of 2x^2 - 8x + 6 = 0 is?",["4","8","3","-4"],0,"-b/a = 8/2."]]},
+m5:{t:"Maths - Arithmetic Progressions",s:"Maths",e:"🔢",q:[
+["Next term of 2, 5, 8, 11 is?",["14","13","15","12"],0,"Difference 3."],
+["Common difference of 10, 7, 4 is?",["-3","3","7","-7"],0,"7-10 = -3."],
+["nth term formula is?",["a + (n-1)d","a + nd","a - d","an + d"],0,"an = a+(n-1)d."],
+["10th term of 1, 3, 5... is?",["19","20","21","17"],0,"1+9x2=19."],
+["Sum of first n terms formula?",["n/2 [2a+(n-1)d]","n(a+d)","a+nd","n/2 (a-d)"],0,"Sn formula."],
+["Sum of 1 to 10 is?",["55","50","45","60"],0,"10x11/2."],
+["AP with d = 0 is?",["Constant","Increasing","Decreasing","Zero"],0,"All terms equal."],
+["First term a and d of 3, 8, 13 are?",["a=3, d=5","a=5, d=3","a=3, d=8","a=8, d=5"],0,"Difference 5."],
+["Which is AP?",["2,4,6,8","2,4,8,16","1,4,9,16","3,6,12"],0,"Equal difference."],
+["Sum of first 20 natural numbers?",["210","200","190","220"],0,"20x21/2."]]},
+m6:{t:"Maths - Triangles",s:"Maths",e:"🔺",q:[
+["Basic Proportionality Theorem is also called?",["Thales theorem","Pythagoras","SAS","SSS"],0,"Thales theorem."],
+["Similar triangles have corresponding sides?",["Proportional","Equal always","Double","Zero"],0,"In same ratio."],
+["Area ratio of similar triangles equals ratio of?",["Squares of sides","Sides","Perimeters","Angles"],0,"Square ratio."],
+["Pythagoras theorem is for?",["Right triangle","Equilateral","Isosceles","All"],0,"Right angled."],
+["Sides 3,4,5 form?",["Right triangle","Acute","Obtuse","Equilateral"],0,"3^2+4^2=5^2."],
+["Hypotenuse of 6 and 8 sides is?",["10","14","48","7"],0,"6-8-10 triangle."],
+["AAA criterion proves?",["Similarity","Congruence","Equality","Parallel"],0,"Similarity."],
+["If DE parallel BC then AD/DB equals?",["AE/EC","AB/AC","DE/BC","AD/AB"],0,"BPT."],
+["Altitude of equilateral triangle side 2 is?",["Root 3","2","1","Root 2"],0,"Root3/2 x side."],
+["Corresponding angles of similar triangles are?",["Equal","Double","Half","Supplementary"],0,"Equal."]]},
+m7:{t:"Maths - Coordinate Geometry",s:"Maths",e:"📍",q:[
+["Distance between (0,0) and (3,4) is?",["5","7","25","1"],0,"3-4-5."],
+["Midpoint of (2,4) and (4,6) is?",["(3,5)","(6,10)","(2,2)","(3,4)"],0,"Average."],
+["Section formula divides line in ratio?",["m:n","1:1 only","2:1","Equal"],0,"m:n."],
+["Distance formula uses?",["Root of (x2-x1)^2+(y2-y1)^2","Sum","Product","Difference"],0,"Pythagoras."],
+["Point (0,5) lies on?",["Y-axis","X-axis","Origin","Quadrant I"],0,"x=0."],
+["Point (-2,-3) is in quadrant?",["III","I","II","IV"],0,"Both negative."],
+["Centroid divides median in ratio?",["2:1","1:1","3:1","1:2"],0,"2:1."],
+["Area of triangle formula uses?",["1/2 |x1(y2-y3)+...|","Base x height only","Perimeter","None"],0,"Coordinate formula."],
+["Distance of point (6,8) from origin?",["10","14","48","2"],0,"6-8-10."],
+["Midpoint divides segment in ratio?",["1:1","2:1","1:2","3:1"],0,"Equal parts."]]},
+m8:{t:"Maths - Trigonometry",s:"Maths",e:"📐",q:[
+["sin 30 degrees is?",["1/2","Root3/2","1","0"],0,"1/2."],
+["cos 60 degrees is?",["1/2","Root3/2","1","0"],0,"1/2."],
+["tan 45 degrees is?",["1","0","Root3","1/Root3"],0,"1."],
+["sin^2 theta + cos^2 theta = ?",["1","0","2","tan"],0,"Identity."],
+["1 + tan^2 theta = ?",["sec^2 theta","cosec^2","sin^2","cot^2"],0,"Identity."],
+["sin 90 degrees is?",["1","0","1/2","Root3/2"],0,"1."],
+["cos 0 degrees is?",["1","0","1/2","-1"],0,"1."],
+["tan theta = ?",["sin/cos","cos/sin","1/sin","1/cos"],0,"sin divided by cos."],
+["Angle of elevation is measured from?",["Horizontal upward","Vertical","Ground down","None"],0,"Upward from horizontal."],
+["Height of tower, distance 10m, angle 45, height is?",["10 m","20 m","5 m","Root3 m"],0,"tan45=1."]]},
+m9:{t:"Maths - Circles and Areas",s:"Maths",e:"⭕",q:[
+["Tangent at point is perpendicular to?",["Radius","Chord","Diameter only","Secant"],0,"Radius through point of contact."],
+["Number of tangents from external point?",["2","1","Infinite","0"],0,"Two equal tangents."],
+["Area of circle radius 7 is?",["154","44","49","22"],0,"22/7 x 49."],
+["Circumference of radius 7 circle?",["44","154","22","14"],0,"2 pi r."],
+["Area of sector formula?",["theta/360 x pi r^2","2 pi r","pi r","theta x r"],0,"Sector area."],
+["Length of arc formula?",["theta/360 x 2 pi r","pi r^2","2r","theta r^2"],0,"Arc length."],
+["Angle in semicircle is?",["90 degrees","180","45","60"],0,"Right angle."],
+["Concentric circles have same?",["Centre","Radius","Area","Chord"],0,"Same centre."],
+["Area of semicircle radius r?",["1/2 pi r^2","pi r^2","2 pi r","pi r"],0,"Half circle."],
+["Tangents from external point are?",["Equal in length","Unequal","Parallel","Perpendicular"],0,"Equal."]]},
+m10:{t:"Maths - Surface Areas, Volumes, Statistics and Probability",s:"Maths",e:"📊",q:[
+["Volume of cube side 3 is?",["27","9","18","12"],0,"3^3."],
+["Surface area of sphere is?",["4 pi r^2","2 pi r^2","pi r^2","4/3 pi r^3"],0,"4 pi r square."],
+["Volume of cone is?",["1/3 pi r^2 h","pi r^2 h","2 pi r h","4/3 pi r^3"],0,"One third cylinder."],
+["Mean of 2,4,6 is?",["4","6","12","3"],0,"12/3."],
+["Median of 1,3,5,7,9 is?",["5","3","7","9"],0,"Middle value."],
+["Mode of 2,2,3,4 is?",["2","3","4","None"],0,"Most frequent."],
+["Probability of head in coin toss?",["1/2","1","0","1/4"],0,"One of two."],
+["Probability of getting 6 on dice?",["1/6","1/2","6","1"],0,"One of six."],
+["Sum of probabilities of all events is?",["1","0","100","Depends"],0,"1."],
+["CSA of cylinder is?",["2 pi r h","pi r^2 h","2 pi r","pi r l"],0,"Curved surface area."]]}
+});
+ Object.assign(window.CHAPTERS,{
+en1:{t:"English - A Letter to God",s:"English",e:"✉️",q:[
+["Who is the author of A Letter to God?",["G. L. Fuentes","Ruskin Bond","O. Henry","Roald Dahl"],0,"Gregorio Lopez y Fuentes."],
+["Lencho was a?",["Farmer","Postman","Teacher","Doctor"],0,"Poor farmer."],
+["Lencho needed rain for his?",["Corn field","Wheat","Rice","Vegetables"],0,"Corn field."],
+["What destroyed Lencho crop?",["Hailstorm","Flood","Fire","Drought"],0,"Hailstorm."],
+["How much money did Lencho ask God?",["100 pesos","50 pesos","70 pesos","1000 pesos"],0,"100 pesos."],
+["How much money did he receive?",["70 pesos","100 pesos","50 pesos","30 pesos"],0,"70 pesos."],
+["Whom did Lencho blame for missing money?",["Post office employees","God","Wife","Neighbours"],0,"He called them crooks."],
+["Lencho house was on?",["Hill","Valley","River bank","Town"],0,"Top of a low hill."],
+["Who read Lencho letter first?",["Postmaster","Postman","God","Clerk"],0,"Postmaster."],
+["Lencho had deep faith in?",["God","Postman","Luck","Money"],0,"Faith in God."]]},
+en2:{t:"English - Nelson Mandela: Long Walk to Freedom",s:"English",e:"🕊️",q:[
+["Mandela became President of South Africa in?",["1994","1990","1948","2000"],0,"10 May 1994."],
+["Inauguration ceremony was held at?",["Pretoria","Cape Town","Johannesburg","Durban"],0,"Union Buildings, Pretoria."],
+["Apartheid means?",["Racial discrimination","Freedom","Democracy","Equality"],0,"System of racial discrimination."],
+["Mandela spent how many years in prison?",["27 years","10 years","30 years","20 years"],0,"27 years."],
+["Who was second Deputy President?",["De Klerk","Thabo Mbeki","Oliver Tambo","Walter Sisulu"],0,"F. W. de Klerk."],
+["First Deputy President was?",["Thabo Mbeki","De Klerk","Mandela","Tambo"],0,"Thabo Mbeki."],
+["Mandela party name is?",["African National Congress","Congress Party","Freedom Party","National Party"],0,"ANC."],
+["According to Mandela, courage is?",["Triumph over fear","Absence of fear","Bravery only","Anger"],0,"Not absence of fear."],
+["Mandela learnt meaning of courage from?",["Comrades in struggle","Books","Family","Teachers"],0,"Fellow freedom fighters."],
+["Twin obligations are to?",["Family and country","God and king","Party and self","Friends and family"],0,"Family and nation."]]},
+en3:{t:"English - Two Stories About Flying",s:"English",e:"✈️",q:[
+["Young seagull was afraid of?",["Flying","Swimming","Eating","Walking"],0,"First flight."],
+["Seagull family left him because?",["To make him fly","They hated him","Food shortage","Migration"],0,"To force him to fly."],
+["What tempted young seagull?",["Piece of fish","Bread","Meat","Water"],0,"Mother held fish."],
+["Author of Black Aeroplane is?",["Frederick Forsyth","Liam O Flaherty","Ruskin Bond","Roald Dahl"],0,"Frederick Forsyth."],
+["Pilot was flying from Paris to?",["England","India","America","France"],0,"Back to England."],
+["Pilot aeroplane was?",["Dakota","Boeing","Fighter","Helicopter"],0,"Old Dakota."],
+["Who helped pilot in storm?",["Mysterious black aeroplane","Tower","Another pilot known","God voice"],0,"Unknown black aeroplane."],
+["Pilot wanted to reach home for?",["English breakfast","Lunch","Dinner","Work"],0,"Big English breakfast."],
+["Young seagull finally landed on?",["Sea","Rock","Cliff","Boat"],0,"Green sea."],
+["Seagull parents were?",["Proud of him","Angry","Sad","Silent"],0,"Screaming with joy."]]},
+en4:{t:"English - From the Diary of Anne Frank",s:"English",e:"📖",q:[
+["Anne Frank diary name was?",["Kitty","Dolly","Annie","Margot"],0,"Kitty."],
+["Anne was born in?",["1929","1930","1925","1935"],0,"12 June 1929."],
+["Anne family hid from?",["Nazis","British","Russians","French"],0,"German Nazis."],
+["Anne maths teacher was?",["Mr Keesing","Mr Frank","Mr Dussel","Mr Van Daan"],0,"Mr Keesing."],
+["Mr Keesing gave Anne essay on?",["A Chatterbox","My Diary","School","War"],0,"A Chatterbox."],
+["Anne best friend was?",["Sanne","Margot","Kitty","Lies"],0,"Sanne Ledermann."],
+["Anne grandmother died in?",["1942","1940","1945","1939"],0,"January 1942."],
+["Anne father name was?",["Otto Frank","Victor","Hermann","Peter"],0,"Otto Frank."],
+["Anne sister name was?",["Margot","Kitty","Sanne","Edith"],0,"Margot Frank."],
+["Paper has more patience than?",["People","Books","Teachers","Friends"],0,"Anne famous line."]]},
+en5:{t:"English - Glimpses of India",s:"English",e:"🇮🇳",q:[
+["Baker in Goa is called?",["Pader","Bhaiya","Halwai","Mistri"],0,"Pader."],
+["Traditional Goan bread is?",["Pao","Roti","Naan","Puri"],0,"Pao."],
+["Coorg is famous for?",["Coffee and rainforests","Tea","Beaches","Desert"],0,"Coffee estates."],
+["Coorg people are descendants of?",["Arabs or Greeks","British","Mughals","Portuguese"],0,"As per story."],
+["River Kaveri originates from?",["Brahmagiri hills","Western Ghats only","Nilgiri","Coorg town"],0,"Brahmagiri hills."],
+["Assam is famous for?",["Tea gardens","Coffee","Spices","Coconut"],0,"Tea."],
+["Rajvir went to Assam with?",["Pranjol","Barua","Father","Friend from Delhi"],0,"Pranjol."],
+["Tea was first drunk in?",["China","India","England","Japan"],0,"China, 2700 BC."],
+["Bodhidharma cut his eyelids to?",["Avoid sleep","See better","Pray","Meditate only"],0,"Tea plants grew."],
+["Goan baker wore dress called?",["Kabai","Dhoti","Kurta","Lungi"],0,"Kabai."]]},
+en6:{t:"English - Mijbil the Otter",s:"English",e:"🦦",q:[
+["Author of Mijbil the Otter is?",["Gavin Maxwell","Ruskin Bond","James Herriot","Roald Dahl"],0,"Gavin Maxwell."],
+["Mijbil was brought from?",["Iraq","India","London","Africa"],0,"Tigris marshes, Iraq."],
+["Otter species name was?",["Lutrogale perspicillata maxwelli","Otter","Mij","Max"],0,"Named after Maxwell."],
+["Mijbil loved playing with?",["Water","Ball only","Toys","Dog"],0,"Water."],
+["Mijbil favourite toy was?",["Rubber fruit","Ball","Marbles","Ping pong ball"],0,"Rubber fruit, also marbles."],
+["Author took Mijbil to?",["London","Paris","Delhi","Scotland"],0,"London."],
+["Airline insisted Mijbil travel in?",["Box on floor","Seat","Cage in cabin","Author lap"],0,"Box."],
+["Mijbil escaped in plane and scared?",["Passengers","Pilot","Author","Crew only"],0,"Passengers."],
+["Woman in London asked if Mijbil was?",["Baby seal","Dog","Cat","Otter"],0,"Is that a baby seal?"],
+["Mijbil slept in author?",["Bed","Box","Bathroom","Sofa"],0,"In bed with author."]]},
+en7:{t:"English - Madam Rides the Bus",s:"English",e:"🚌",q:[
+["Valli age was?",["8 years","10 years","6 years","12 years"],0,"Eight years old."],
+["Valli wanted to ride?",["Bus","Train","Cycle","Car"],0,"Bus to town."],
+["Bus fare one way was?",["30 paise","1 rupee","50 paise","10 paise"],0,"30 paise."],
+["Valli saved money by not buying?",["Toys and peppermints","Books","Clothes","Food"],0,"Toys, balloons, peppermints."],
+["Conductor called Valli?",["Madam","Child","Girl","Baby"],0,"Madam."],
+["What made Valli sad on return?",["Dead cow","Rain","Bus delay","Mother"],0,"Young cow dead."],
+["Valli mother was talking to?",["Aunt","Neighbour","Father","Conductor"],0,"Her aunt."],
+["Valli village to town distance was?",["6 miles","2 miles","10 miles","1 mile"],0,"Six miles."],
+["Valli stood on seat to?",["See outside","Talk","Sleep","Pay fare"],0,"Look out window."],
+["Author of story is?",["Vallikkannan","Ruskin Bond","R. K. Narayan","Premchand"],0,"Vallikkannan."]]},
+en8:{t:"English - The Sermon at Benares and The Proposal",s:"English",e:"🙏",q:[
+["Buddha real name was?",["Siddhartha Gautama","Rahul","Ananda","Ashoka"],0,"Prince Siddhartha."],
+["Kisa Gotami son had?",["Died","Fallen ill only","Lost","Married"],0,"Dead child."],
+["Buddha asked Kisa to bring?",["Mustard seeds","Rice","Water","Medicine"],0,"Mustard seeds from house with no death."],
+["Buddha got enlightenment under?",["Bodhi tree","Peepal only","Mango tree","Banyan"],0,"Bodhi tree."],
+["First sermon was given at?",["Benares","Bodh Gaya","Lumbini","Kapilavastu"],0,"Benares, Sarnath."],
+["The Proposal is a?",["One-act play","Poem","Story","Novel"],0,"Play by Chekhov."],
+["Lomov came to propose to?",["Natalya","Olga","Anna","Maria"],0,"Natalya Stepanovna."],
+["Lomov and Natalya fought over?",["Oxen Meadows","Dog","Money","House"],0,"Land and dog."],
+["Natalya father name is?",["Chubukov","Lomov","Ivan","Anton"],0,"Stepan Chubukov."],
+["Lomov dog name was?",["Guess","Squeezer","Tom","Jack"],0,"Guess."]]},
+en9:{t:"English - Poetry: Dust of Snow, Fire and Ice, Tiger",s:"English",e:"🐅",q:[
+["Dust of Snow poet is?",["Robert Frost","John Keats","Wordsworth","Shelley"],0,"Robert Frost."],
+["Crow shook down dust of?",["Snow","Leaves","Rain","Flowers"],0,"Snow from hemlock tree."],
+["Fire and Ice poet is?",["Robert Frost","Leslie Norris","Adrienne Rich","Walt Whitman"],0,"Robert Frost."],
+["Fire symbolises?",["Desire","Hatred","Cold","Death"],0,"Desire."],
+["Ice symbolises?",["Hatred","Desire","Love","Joy"],0,"Hatred."],
+["A Tiger in the Zoo poet is?",["Leslie Norris","Robert Frost","Keats","Blake"],0,"Leslie Norris."],
+["Tiger in zoo is?",["Caged and angry","Free","Happy","Sleeping only"],0,"Locked in concrete cell."],
+["Tiger should be in?",["Jungle","Zoo","Circus","Cage"],0,"Lurking in shadow in jungle."],
+["Hemlock tree is?",["Poisonous tree","Fruit tree","Flower tree","Pine"],0,"Poisonous."],
+["Dust of Snow changed poet?",["Mood","Clothes","Path","Mind about crow"],0,"Saved part of day."]]},
+en10:{t:"English - Grammar Special",s:"English",e:"✍️",q:[
+["She ___ to school daily.",["goes","go","going","gone"],0,"She goes."],
+["Past tense of teach is?",["taught","teached","teaching","teaches"],0,"Taught."],
+["Passive of He wrote a letter is?",["A letter was written by him","A letter is wrote","Letter wrote him","He was written"],0,"Was written."],
+["He is good ___ English.",["at","in","on","for"],0,"Good at."],
+["Synonym of brave is?",["Courageous","Coward","Weak","Afraid"],0,"Courageous."],
+["Antonym of ancient is?",["Modern","Old","Antique","Past"],0,"Modern."],
+["Choose correct: I have lived here ___ 2020.",["since","for","from","by"],0,"Since point of time."],
+["She is taller ___ me.",["than","then","to","from"],0,"Than."],
+["Reported speech: He said, I am busy.",["He said that he was busy","He said I am busy","He told busy","He says busy"],0,"Past tense."],
+["Article before honest man is?",["an","a","the","no article"],0,"An honest man."]]}
+});
+  Object.assign(window.CHAPTERS,{
+ai1:{t:"AI - Excite: Introduction to AI",s:"AI",e:"🤖",q:[
+["AI full form is?",["Artificial Intelligence","Automatic Internet","Advanced Information","Artificial Internet"],0,"Artificial Intelligence."],
+["Father of AI is?",["John McCarthy","Alan Turing","Bill Gates","Elon Musk"],0,"John McCarthy."],
+["Which is example of AI?",["Google Assistant","Calculator","Fan","Bulb"],0,"Voice assistant."],
+["AI domain dealing with images is?",["Computer Vision","NLP","Data","Statistics"],0,"Computer Vision."],
+["AI domain dealing with language is?",["NLP","CV","Robotics","Data Science"],0,"Natural Language Processing."],
+["Data Science domain deals with?",["Data","Images only","Speech only","Robots"],0,"Data."],
+["Smart city uses AI for?",["Traffic control","Only lights","Roads","Buildings"],0,"Smart traffic."],
+["Which is not AI application?",["Washing machine without sensor","Chatbot","Face unlock","Recommendation"],0,"Normal machine."],
+["AI machines learn from?",["Data and experience","Food","Sleep","Books only"],0,"Data."],
+["Turing Test checks?",["Machine intelligence","Speed","Memory","Battery"],0,"Can machine think like human."]]},
+ai2:{t:"AI - AI Project Cycle and Ethics",s:"AI",e:"🔄",q:[
+["First stage of AI Project Cycle is?",["Problem Scoping","Data Acquisition","Modelling","Evaluation"],0,"Problem Scoping."],
+["4Ws canvas is used in?",["Problem Scoping","Modelling","Evaluation","Data Exploration"],0,"Who What Where Why."],
+["Data Acquisition means?",["Collecting data","Deleting data","Training model","Testing"],0,"Collect data."],
+["Data Exploration means?",["Understanding data visually","Collecting","Modelling","Deployment"],0,"Visualise data."],
+["Modelling stage means?",["Training AI model","Collecting data","Problem finding","Writing report"],0,"Train model."],
+["Evaluation means?",["Testing model accuracy","Training","Collecting","Scoping"],0,"Check performance."],
+["AI Ethics means?",["Right and wrong use of AI","Coding rules","Maths rules","Data rules"],0,"Moral principles."],
+["Bias in AI comes from?",["Biased data","Computer","Internet","Electricity"],0,"Wrong data."],
+["Data Privacy means?",["Protecting personal data","Sharing data","Deleting phone","Public data"],0,"Keep data safe."],
+["Who in 4Ws means?",["Stakeholders","Problem","Place","Reason"],0,"People affected."]]},
+ai3:{t:"AI - Data Literacy and Data Science",s:"AI",e:"📊",q:[
+["Data is?",["Raw facts","Information only","Graph","Computer"],0,"Raw facts and figures."],
+["Which is qualitative data?",["Colour of shirt","Height","Marks","Age"],0,"Quality, not number."],
+["Which is quantitative data?",["Marks obtained","Favourite colour","Name","City"],0,"Numerical data."],
+["Data visualisation uses?",["Charts and graphs","Only text","Only numbers","Audio"],0,"Bar chart, pie chart."],
+["Pie chart shows?",["Parts of whole","Trend over time","Comparison only","Relation"],0,"Percentage parts."],
+["Line graph shows?",["Trend over time","Parts","Categories","Total"],0,"Change over time."],
+["Mean is?",["Average","Middle value","Most frequent","Highest"],0,"Sum divided by count."],
+["Median is?",["Middle value","Average","Most frequent","Lowest"],0,"Middle."],
+["Mode is?",["Most frequent value","Average","Middle","Range"],0,"Maximum frequency."],
+["Data Science is used to find?",["Patterns in data","Only store data","Delete data","Print data"],0,"Hidden patterns."]]},
+ai4:{t:"AI - Mathematics for AI",s:"AI",e:"🧮",q:[
+["Probability value lies between?",["0 and 1","0 and 100","1 and 10","-1 and 1"],0,"0 to 1."],
+["Probability of sure event is?",["1","0","0.5","100"],0,"1."],
+["Probability of impossible event is?",["0","1","0.5","-1"],0,"0."],
+["Statistics deals with?",["Collection and analysis of data","Only graphs","Only probability","Geometry"],0,"Data analysis."],
+["Vector is quantity with?",["Magnitude and direction","Only magnitude","Only direction","No value"],0,"Magnitude and direction."],
+["Matrix is arrangement in?",["Rows and columns","Circle","Line","Graph"],0,"Rows and columns."],
+["Image pixels are stored as?",["Matrix of numbers","Text","Audio","Video only"],0,"Pixel values."],
+["Grayscale image pixel value range is?",["0 to 255","0 to 10","1 to 100","0 to 1"],0,"0 black, 255 white."],
+["Mean of 10,20,30 is?",["20","30","10","60"],0,"60/3."],
+["Data points in scatter plot show?",["Relation between variables","Parts","Total","Trend only"],0,"Correlation."]]},
+ai5:{t:"AI - Introduction to Python",s:"AI",e:"🐍",q:[
+["Python was created by?",["Guido van Rossum","James Gosling","Bill Gates","Dennis Ritchie"],0,"Guido van Rossum."],
+["Which symbol is used for comment in Python?",["#","//","/*","--"],0,"Hash."],
+["print() function does?",["Displays output","Takes input","Deletes","Calculates only"],0,"Output."],
+["input() returns data type?",["String","Integer","Float","Boolean"],0,"Always string."],
+["Which is correct variable name?",["my_name","2name","my-name","my name"],0,"Underscore allowed."],
+["Data type of 3.14 is?",["Float","Integer","String","Boolean"],0,"Decimal number."],
+["Operator for power in Python is?",["**","^","*","//"],0,"Double star."],
+["List is written in?",["Square brackets []","Curly {}","Round ()","Angle <>"],0,"[1,2,3]."],
+["len() function gives?",["Length","Sum","Type","Maximum"],0,"Number of items."],
+["if statement is used for?",["Decision making","Loop only","Printing","Input"],0,"Condition."]]},
+ai6:{t:"AI - Computer Vision",s:"AI",e:"👁️",q:[
+["Computer Vision deals with?",["Images and videos","Text","Audio","Numbers"],0,"Visual data."],
+["Pixel is?",["Smallest unit of image","Camera","Colour","File"],0,"Picture element."],
+["RGB stands for?",["Red Green Blue","Red Grey Black","Real Green Blue","Red Gold Blue"],0,"Primary colours."],
+["Face unlock uses?",["Computer Vision","NLP","Data Science only","Statistics"],0,"Face recognition."],
+["Image classification means?",["Assigning label to image","Deleting image","Editing colour","Compressing"],0,"Cat or dog."],
+["Object detection means?",["Finding object location","Naming only","Counting pixels","Removing background"],0,"Location with box."],
+["Convolution is used in?",["CNN","RNN","Decision tree","KNN"],0,"Convolutional Neural Network."],
+["Grayscale image has how many channels?",["1","3","4","2"],0,"One channel."],
+["Colour image has how many channels?",["3","1","2","4"],0,"RGB 3 channels."],
+["Self driving car uses CV for?",["Detecting road and objects","Music","Maps only","Fuel"],0,"Object detection."]]},
+ai7:{t:"AI - Natural Language Processing",s:"AI",e:"💬",q:[
+["NLP full form is?",["Natural Language Processing","New Language Program","Natural Learning Process","Network Language"],0,"Natural Language Processing."],
+["Chatbot uses?",["NLP","CV","Robotics","Statistics only"],0,"Language understanding."],
+["Tokenisation means?",["Breaking text into words","Deleting text","Translating","Summarising"],0,"Words or tokens."],
+["Stop words are?",["Common words like is, the, and","Important words","Names","Verbs only"],0,"Removed in processing."],
+["Stemming means?",["Reducing word to root form","Adding suffix","Translating","Counting words"],0,"Playing to play."],
+["Sentiment analysis finds?",["Positive or negative feeling","Grammar","Language","Length"],0,"Opinion mining."],
+["Bag of Words model counts?",["Word frequency","Sentence length","Letters","Paragraphs"],0,"Frequency."],
+["TF-IDF gives importance of?",["Word in document","Document","Sentence","Letter"],0,"Term frequency."],
+["Google Translate uses?",["NLP","CV","Data only","Robotics"],0,"Machine translation."],
+["Corpus is?",["Collection of text documents","Single word","Dictionary only","Grammar book"],0,"Text collection."]]},
+ai8:{t:"AI - AI Model Evaluation",s:"AI",e:"✅",q:[
+["Accuracy formula is?",["Correct predictions / Total predictions","Wrong / Total","TP / FP","Total / Correct"],0,"Correct divided by total."],
+["Confusion matrix compares?",["Actual and predicted values","Two models","Data and graph","Input output"],0,"Actual vs predicted."],
+["True Positive means?",["Predicted yes, actual yes","Predicted yes actual no","Predicted no actual yes","Both no"],0,"Correct positive."],
+["False Positive is also called?",["Type I error","Type II error","Accuracy","Precision"],0,"False alarm."],
+["False Negative is?",["Type II error","Type I error","True positive","Precision"],0,"Missed case."],
+["Precision means?",["TP / (TP+FP)","TP / (TP+FN)","Accuracy","Recall"],0,"Correct positive predictions."],
+["Recall means?",["TP / (TP+FN)","TP / (TP+FP)","F1 score","Accuracy"],0,"Actual positives found."],
+["F1 Score is balance of?",["Precision and Recall","Accuracy and error","TP and TN","Data and model"],0,"Harmonic mean."],
+["Overfitting means model?",["Memorises training data","Learns well","Understands","Generalises"],0,"Poor on new data."],
+["Evaluation is done on?",["Testing data","Training data only","Problem data","Raw data"],0,"Unseen testing data."]]}
+});
+  Object.assign(window.CHAPTERS,{
+hi1:{t:"Hindi - Surdas ke Pad",s:"Hindi",e:"🪈",q:[
+["Surdas kis ke bhakt the?",["Shri Krishna","Shri Ram","Shiv","Vishnu only"],0,"Krishna bhakti."],
+["Gopiyon ne Uddhav ko kya kaha?",["Bada bhagyawan","Gyani","Raja","Sakha"],0,"Uddhav bade bhagyawan."],
+["Gopiyan kis se prem karti thi?",["Krishna","Uddhav","Balram","Kans"],0,"Shri Krishna."],
+["Uddhav kya sandesh laaye the?",["Yoga ka","Prem ka","Yuddh ka","Vivah ka"],0,"Yoga sadhna."],
+["Surdas ke pad kis bhasha mein hain?",["Braj bhasha","Awadhi","Khadi boli","Sanskrit"],0,"Braj bhasha."],
+["Gopiyon ke liye Krishna kya the?",["Man ki haar lakdi","Raja","Sakha only","Devta only"],0,"Haaril ki lakdi."],
+["Surdas janm se?",["Andhe maane jaate hain","Raja the","Kavi nahi the","Yoddha the"],0,"Janmandh maane jaate hain."],
+["Bhramargeet mein bhramar kis ko kaha gaya?",["Uddhav","Krishna","Balram","Surdas"],0,"Uddhav ko."],
+["Gopiyan yoga ko kya kehti hain?",["Kadvi kakdi","Meetha phal","Amrit","Dawa"],0,"Kadvi kakdi jaisa."],
+["Surdas kis kaal ke kavi hain?",["Bhaktikaal","Aadhunik kaal","Ritikaal","Veergatha kaal"],0,"Bhaktikaal."]]},
+hi2:{t:"Hindi - Tulsidas, Ram Lakshman Parshuram Samvad",s:"Hindi",e:"🏹",q:[
+["Ramcharitmanas ke rachayita hain?",["Tulsidas","Surdas","Kabir","Valmiki"],0,"Goswami Tulsidas."],
+["Parshuram krodhit kyun hue?",["Shiv dhanush toota","Ram aaye","Lakshman bole","Janak ne bulaya"],0,"Shiv dhanush bhang."],
+["Dhanush kisne toda tha?",["Shri Ram","Lakshman","Parshuram","Janak"],0,"Shri Ram ne."],
+["Lakshman ka swabhav kaisa tha?",["Krodhi aur tez","Shant","Darpook","Chup"],0,"Ugra swabhav."],
+["Parshuram ke guru kaun the?",["Shiv","Vishnu","Brahma","Vishwamitra"],0,"Bhagwan Shiv."],
+["Samvad kis sabha mein hua?",["Janak ki sabha","Ayodhya","Lanka","Van"],0,"Mithila, Janak sabha."],
+["Ram ne Parshuram se kya kaha?",["Dhanush purana tha chhune se toot gaya","Maine toda hai","Lakshman ne toda","Pata nahi"],0,"Vinamrata se."],
+["Parshuram kis ke avatar maane jaate hain?",["Vishnu","Shiv","Brahma","Indra"],0,"Vishnu avatar."],
+["Tulsidas kis ke bhakt the?",["Shri Ram","Krishna","Shiv","Hanuman only"],0,"Ram bhakt."],
+["Ramcharitmanas kis bhasha mein hai?",["Awadhi","Braj","Khadi boli","Sanskrit"],0,"Awadhi."]]},
+hi3:{t:"Hindi - Dev, Jayshankar Prasad, Nirala",s:"Hindi",e:"🌸",q:[
+["Dev kavi ki kavita ka naam hai?",["Savaiya aur Kavitta","Aatm Kathya","Utsah","Fasal"],0,"Savaiya, Kavitta."],
+["Dev ne kis ritu ka varnan kiya?",["Vasant","Varsha","Sheet","Garmi"],0,"Vasant ritu."],
+["Jayshankar Prasad ki kavita hai?",["Aatm Kathya","Utsah","Fasal","Chhaya Mat Chhuna"],0,"Aatm Kathya."],
+["Aatm Kathya mein kavi kya nahi batana chahta?",["Apni kamzori aur dukh","Apna naam","Apna ghar","Apni kavita"],0,"Niji dukh."],
+["Nirala ki kavita hai?",["Utsah aur At Nahi Rahi","Fasal","Sangatkar","Kanyadan"],0,"Utsah, At Nahi Rahi Hai."],
+["Utsah mein badal kis ka pratik hai?",["Kranti aur navjeevan","Varsha only","Dukh","Shanti"],0,"Badlav."],
+["At Nahi Rahi Hai mein kis maah ka varnan hai?",["Phagun","Sawan","Chait","Paush"],0,"Phagun."],
+["Prasad kis yug ke kavi hain?",["Chhayavad","Bhaktikaal","Ritikaal","Prayogvad"],0,"Chhayavad."],
+["Nirala ka poora naam hai?",["Suryakant Tripathi Nirala","Sumitranandan Pant","Mahadevi Verma","Ramdhari Singh"],0,"Suryakant Tripathi."],
+["Dev kis kaal ke kavi hain?",["Ritikaal","Bhaktikaal","Aadhunik","Chhayavad"],0,"Ritikaal."]]},
+hi4:{t:"Hindi - Nagarjun, Mangalesh Dabral, Girija Kumar Mathur",s:"Hindi",e:"🌾",q:[
+["Nagarjun ki kavita hai?",["Yah Danturit Muskan aur Fasal","Utsah","Kanyadan","Sangatkar"],0,"Dono kavitaen."],
+["Danturit Muskan kis ki hai?",["Chhote bacche ki","Kavi ki","Maa ki","Fasal ki"],0,"Shishu ki muskan."],
+["Fasal kis ke parishram ka parinaam hai?",["Kisan aur nadiyon ka","Raja ka","Machine ka","Varsha only"],0,"Manav shram aur prakriti."],
+["Mangalesh Dabral ki kavita hai?",["Sangatkar","Kanyadan","Chhaya Mat Chhuna","Utsah"],0,"Sangatkar."],
+["Sangatkar ka kaam hai?",["Mukhya gayak ka saath dena","Gaana rokna","Tabla bajana","Nritya"],0,"Saath nibhana."],
+["Girija Kumar Mathur ki kavita hai?",["Chhaya Mat Chhuna","Fasal","Aatm Kathya","Savaiya"],0,"Chhaya Mat Chhuna."],
+["Chhaya se matlab hai?",["Beeta hua dukh bhara ateet","Ped ki chhaya","Parchhai","Andhera"],0,"Purani yaadein."],
+["Kanyadan kavita ke kavi hain?",["Rituraj","Nagarjun","Nirala","Prasad"],0,"Rituraj."],
+["Kanyadan mein maa beti ko kya seekh deti hai?",["Aag se na darna, apne ko kamzor na samajhna","Chup rehna","Sehna","Ghar sambhalna only"],0,"Sashakt banna."],
+["Nagarjun ko kya kaha jata hai?",["Jan kavi","Rashtra kavi","Chhayavadi","Ritikavi"],0,"Jan kavi."]]},
+hi5:{t:"Hindi - Netaji Ka Chashma, Balgobin Bhagat",s:"Hindi",e:"👓",q:[
+["Netaji Ka Chashma ke lekhak hain?",["Swayam Prakash","Ramvriksh Benipuri","Yashpal","Mannu Bhandari"],0,"Swayam Prakash."],
+["Captain kaun tha?",["Chashma bechne wala","Sainik","Netaji","Postman"],0,"Chashme wala."],
+["Netaji ki murti par chashma kaisa tha?",["Asli chashma","Pathar ka","Sone ka","Chashma nahi tha"],0,"Asli frame wala."],
+["Captain murti par chashma kyun lagata tha?",["Desh bhakti se","Paise ke liye","Mazak mein","Galti se"],0,"Netaji ke prati samman."],
+["Captain ki mrityu ke baad murti par kya laga?",["Sarkande ka chashma bacchon ne banaya","Sone ka","Kuch nahi","Naya chashma kharida"],0,"Bacchon ki bhavna."],
+["Balgobin Bhagat ke lekhak hain?",["Ramvriksh Benipuri","Premchand","Yashpal","Bhishm Sahni"],0,"Benipuri."],
+["Balgobin Bhagat kis ke bhakt the?",["Kabir","Ram","Krishna","Shiv"],0,"Kabir panthi."],
+["Balgobin ka pesha tha?",["Kheti","Dukan","Naukri","Bhajan only"],0,"Kisan."],
+["Balgobin ne bete ki mrityu par kya kiya?",["Bhajan gaya, shok nahi manaya","Roya","Chup raha","Ghar chhoda"],0,"Aatma amar hai."],
+["Balgobin apni bahu ko kya karne ko kehte hain?",["Doosra vivah","Seva","Padhai","Ghar rehna"],0,"Punar vivah."]]},
+hi6:{t:"Hindi - Lakhnavi Andaz, Manviya Karuna Ki Divya Chamak",s:"Hindi",e:"🥒",q:[
+["Lakhnavi Andaz ke lekhak hain?",["Yashpal","Premchand","Bhishm Sahni","Mannu Bhandari"],0,"Yashpal."],
+["Nawab sahab ne kya kharida tha?",["Kheere","Aam","Seb","Angoor"],0,"Kheere."],
+["Nawab ne kheere khaye ya nahi?",["Soongh kar phenk diye","Kha liye","Baant diye","Rakh liye"],0,"Nawabi andaz."],
+["Lekhak train mein kahan ja raha tha?",["Lucknow se","Delhi","Kolkata","Mumbai"],0,"Lucknow se yatra."],
+["Father Bulke kahan se aaye the?",["Belgium","England","France","America"],0,"Belgium."],
+["Father Bulke kis bhasha ke vidwan the?",["Hindi","English","French","Sanskrit only"],0,"Hindi premi."],
+["Father Bulke ko kya kaha gaya?",["Manviya karuna ki divya chamak","Sant","Padri only","Kavi"],0,"Karuna ke pratik."],
+["Father Bulke ka poora naam tha?",["Camil Bulke","Bulke Ram","Father Ram","Camil Das"],0,"Camil Bulke."],
+["Unhone Ramkatha par kya kiya?",["Shodh karya","Kavita","Natak","Upanyas"],0,"Research."],
+["Lakhnavi Andaz mein vyangya hai?",["Nawabon ki banawati shaan par","Kisan par","Train par","Kheere par"],0,"Dikhawa."]]},
+hi7:{t:"Hindi - Ek Kahani Yah Bhi, Naukri Peshah",s:"Hindi",e:"📖",q:[
+["Ek Kahani Yah Bhi ki lekhika hain?",["Mannu Bhandari","Mahadevi Verma","Krishna Sobti","Usha Priyamvada"],0,"Mannu Bhandari."],
+["Mannu Bhandari ke pita ka swabhav tha?",["Krodhi aur samman priya","Shant","Hasne wala","Udaas"],0,"Aham aur krodh."],
+["Mannu ko kisne sahitya ki duniya mein pravesh karaya?",["Sheela Agrawal","Pita","Maa","Bhai"],0,"Adhyapika Sheela Agrawal."],
+["Mannu ke pita kis ke virodhi the?",["Angrezon ke","Samaj ke","Padhai ke","Lekhan ke"],0,"Angrez virodhi."],
+["Mannu ki maa kaisi thi?",["Sahansheel aur tyagmayi","Krodhi","Padhi likhi","Kathor"],0,"Sahansheelta."],
+["Naukri Peshah kis prakar ki rachna hai?",["Sansmaran / diary ansh","Kahani","Kavita","Natak"],0,"Diary ke panne."],
+["Lekhika ko naukri kyun karni padi?",["Aarthik tangi","Shauk","Pita ke kehne par","Samaj ke liye"],0,"Ghar ki haalat."],
+["Mannu Bhandari ka prasiddh upanyas hai?",["Aapka Bunty","Godan","Sevasadan","Maila Anchal"],0,"Aapka Bunty."],
+["Pita ne Mannu ko kis baat par daanta?",["Hadtaal aur bhashan par","Padhai par","Khel par","Der se aane par"],0,"Azadi andolan mein bhag."],
+["Ek Kahani Yah Bhi mein mukhya vishay hai?",["Lekhika ka jeevan sangharsh","Prem","Yuddh","Gaon"],0,"Atmakatha ansh."]]},
+hi8:{t:"Hindi - Sana Sana Haath Jodi, Main Kyon Likhta Hun",s:"Hindi",e:"🏔️",q:[
+["Sana Sana Haath Jodi ki lekhika hain?",["Madhu Kankariya","Mannu Bhandari","Mahadevi","Krishna Sobti"],0,"Madhu Kankariya."],
+["Yatra kahan ki hai?",["Sikkim aur Himalaya","Kashmir","Rajasthan","Kerala"],0,"Gangtok, Sikkim."],
+["Lekhika ke saath guide kaun tha?",["Jiten Narge","Driver","Dost","Bhai"],0,"Jiten Narge."],
+["Pahadi mahilaen kya tod rahi thi?",["Patthar","Lakdi","Phal","Phool"],0,"Patthar todna."],
+["Main Kyon Likhta Hun ke lekhak hain?",["Agyeya","Premchand","Nirala","Pant"],0,"Sachchidanand Hiranand Vatsyayan Agyeya."],
+["Agyeya kyun likhte hain?",["Antarik dabav se mukti ke liye","Paise ke liye","Prasiddhi ke liye","Naukri ke liye"],0,"Likhne se mann halka."],
+["Hiroshima par kavita kab likhi gayi?",["Viman mein baith kar","Ghar par","School mein","Japan mein"],0,"Hawai jahaz mein."],
+["Likhne se lekhak ko kya milta hai?",["Tatasthata aur shanti","Dhan","Naam","Puraskar"],0,"Mann ki mukti."],
+["Sikkim ki rajdhani hai?",["Gangtok","Darjeeling","Shillong","Kohima"],0,"Gangtok."],
+["Pahad par jhande kyun lage the?",["Manokamna poori hone par","Sajawat","Rasta dikhane","Dukaan"],0,"Dharmik mannat."]]},
+hi9:{t:"Hindi - Kritika: Mata Ka Anchal, George Pancham Ki Naak",s:"Hindi",e:"👩‍👦",q:[
+["Mata Ka Anchal ke lekhak hain?",["Shivpujan Sahay","Premchand","Yashpal","Bhishm Sahni"],0,"Shivpujan Sahay."],
+["Bholanath kis se zyada chipka rehta tha?",["Pita se","Maa se","Dadi se","Bhai se"],0,"Pita ke saath khelta."],
+["Bholanath maa ke paas kab bhaaga?",["Saanp dekh kar dar se","Bhookh lagne par","Khelne","Sone"],0,"Dar ke maare."],
+["Pita Bholanath ko kya khilate the?",["Mithaas aur khel khilone","Roti only","Phal","Doodh"],0,"Lad pyaar."],
+["George Pancham Ki Naak ke lekhak hain?",["Kamalweshwar","Premchand","Yashpal","Agyeya"],0,"Kamalweshwar."],
+["George Pancham ki murti kahan lagi thi?",["India Gate ke paas Delhi","Mumbai","Kolkata","Lucknow"],0,"Delhi."],
+["Murti ki naak kyun tooti thi?",["Kisi ne tod di thi","Hawa se","Barish se","Purani thi"],0,"Tod di gayi."],
+["Naak lagane ke liye kya socha gaya?",["Jinda aadmi ki naak kaat kar lagana","Pathar ki naak","Sone ki","Chhod dena"],0,"Vyangya."],
+["Kahani mein vyangya hai?",["Gulami ki mansikta par","Raja par","Murti par","Delhi par"],0,"Angrez bhakti."],
+["Akhbar wale chup kyun the?",["Sarkar ke dar se","Samay nahi tha","Khabar nahi mili","Bhool gaye"],0,"Dar."]]},
+hi10:{t:"Hindi - Vyakaran Special",s:"Hindi",e:"✍️",q:[
+["Sangya ke kitne bhed hain?",["5","3","4","6"],0,"Vyakti, jati, bhav, dravya, samuh."],
+["Ram school jata hai, Ram kya hai?",["Vyakti vachak sangya","Jati vachak","Bhav vachak","Sarvanam"],0,"Vyakti vachak."],
+["Sundarta kya hai?",["Bhav vachak sangya","Vyakti vachak","Jati vachak","Visheshan"],0,"Bhav vachak."],
+["Main, tum, vah kya hain?",["Sarvanam","Sangya","Visheshan","Kriya"],0,"Sarvanam."],
+["Achha ladka mein achha kya hai?",["Visheshan","Sangya","Kriya","Sarvanam"],0,"Visheshan."],
+["Pustakalaya mein samas hai?",["Tatpurush","Dwandwa","Bahuvrihi","Avyayibhav"],0,"Pustakon ka aalaya."],
+["Dashanan mein samas hai?",["Bahuvrihi","Tatpurush","Dwandwa","Karmadharaya"],0,"Das aanan wala Ravan."],
+["Din raat mein samas hai?",["Dwandwa","Tatpurush","Bahuvrihi","Avyayibhav"],0,"Din aur raat."],
+["Jo padhega so pass hoga, vakya hai?",["Mishra vakya","Saral vakya","Sanyukt vakya","Prashn vakya"],0,"Mishra vakya."],
+["Muhavara aankhon ka tara ka arth hai?",["Bahut priya","Andha","Door","Chhota"],0,"Bahut priya."]]}
+});
